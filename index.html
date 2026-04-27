@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2週間カレンダー｜デモ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
+                   'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background: #f0f4f8;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    /* ========== デモバナー ========== */
+    .demo-banner {
+      background: linear-gradient(90deg, #1e3a6e 0%, #2563eb 100%);
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      position: relative;
+      z-index: 300;
+    }
+    .demo-banner span {
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+      padding: 1px 8px;
+      margin-right: 8px;
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    /* ========== ヘッダー ========== */
+    .header {
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 18px 28px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .header-title h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #0f1f40;
+      letter-spacing: -0.3px;
+    }
+    .date-range { font-size: 13px; color: #64748b; margin-top: 3px; }
+
+    .btn-add {
+      background: #1e3a6e;
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s, transform 0.1s;
+      font-family: inherit;
+    }
+    .btn-add:hover  { background: #16305e; }
+    .btn-add:active { transform: scale(0.97); }
+
+    .nav-row { display: flex; gap: 8px; }
+    .btn-nav {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #374151;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-nav:hover  { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-nav:active { background: #e2e8f0; }
+
+    /* ========== メンバーフィルター ========== */
+    .member-filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .member-filter-label { font-size: 12px; color: #64748b; font-weight: 500; white-space: nowrap; }
+    .btn-member {
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #475569;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-member:hover { background: #e2e8f0; }
+    .btn-member.active { background: #1e3a6e; border-color: #1e3a6e; color: #fff; }
+
+    /* ========== カレンダー ========== */
+    .calendar-container { padding: 20px 28px 32px; max-width: 1440px; margin: 0 auto; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+
+    /* ========== 日付カード ========== */
+    .day-card {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 12px;
+      min-height: 130px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .day-card:hover { border-color: #94a3b8; box-shadow: 0 4px 14px rgba(0,0,0,0.07); transform: translateY(-1px); }
+
+    .day-card.today    { background: #f0f6ff; border-color: #93c5fd; }
+    .day-card.saturday { background: #f8faff; }
+    .day-card.sunday   { background: #fff8f8; }
+    .day-card.holiday  { background: #fff8f8; }
+
+    .day-card.saturday .day-number, .day-card.saturday .day-name { color: #2563eb; }
+    .day-card.sunday   .day-number, .day-card.sunday   .day-name { color: #dc2626; }
+    .day-card.holiday  .day-number, .day-card.holiday  .day-name { color: #dc2626; }
+    .day-card.today .day-name { color: #1e3a6e; }
+
+    .day-card.today .day-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #1e3a6e;
+      color: #fff !important;
+      font-size: 17px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .day-card.drag-over { border-color: #1e3a6e !important; background: #dbeafe !important; border-width: 2px !important; }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+    .day-label { display: flex; align-items: baseline; gap: 3px; }
+    .day-number { font-size: 22px; font-weight: 800; color: #1a1a2e; line-height: 1; }
+    .day-name   { font-size: 13px; font-weight: 500; color: #64748b; }
+    .today-badge {
+      background: #1e3a6e; color: #fff;
+      font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 20px; flex-shrink: 0;
+    }
+
+    .holiday-name {
+      font-size: 11px; font-weight: 600; color: #dc2626;
+      background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 4px; padding: 2px 7px;
+      display: inline-block; margin-bottom: 8px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .day-card.today .holiday-name { color: #1e3a6e; background: #dbeafe; border-color: #93c5fd; }
+
+    .no-event { font-size: 12px; color: #94a3b8; }
+
+    /* ========== イベント ========== */
+    .event-item {
+      border-left: 3px solid #3b82f6;
+      border-radius: 6px;
+      padding: 5px 8px 5px 6px;
+      margin-bottom: 5px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .event-item:hover { opacity: 0.82; transform: translateX(2px); }
+
+    .event-item.type-会議  { background: #eff6ff; border-color: #3b82f6; }
+    .event-item.type-締切  { background: #fef2f2; border-color: #ef4444; }
+    .event-item.type-タスク { background: #f0fdf4; border-color: #22c55e; }
+    .event-item.type-外出  { background: #fffbeb; border-color: #f59e0b; }
+    .event-item.type-その他 { background: #f8fafc; border-color: #94a3b8; }
+    .event-item.multiday-start { border-left-width: 4px; }
+    .event-item.multiday-cont  { opacity: 0.82; border-left-style: dashed; }
+
+    .drag-handle {
+      flex-shrink: 0; cursor: grab; color: #cbd5e1;
+      font-size: 13px; line-height: 1.4; padding-top: 1px;
+      user-select: none; transition: color 0.15s;
+    }
+    .drag-handle:hover  { color: #64748b; }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle.dragging { opacity: 0.4; }
+
+    .event-content { flex: 1; min-width: 0; }
+    .event-time   { font-size: 10px; color: #64748b; margin-bottom: 1px; }
+    .event-title  { font-weight: 600; color: #0f1f40; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event-range  { font-size: 10px; color: #64748b; margin-top: 1px; }
+    .event-member { font-size: 10px; color: #64748b; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ========== モーダル ========== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,20,50,0.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 16px;
+      backdrop-filter: blur(2px);
+      animation: fadeIn 0.18s ease;
+    }
+    .modal-overlay.hidden { display: none; }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .modal {
+      background: #fff; border-radius: 18px; padding: 28px;
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.16);
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp { from { transform:translateY(16px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+
+    .modal-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px; }
+    .modal-title  { font-size:20px; font-weight:700; color:#0f1f40; }
+    .modal-date   { font-size:13px; color:#64748b; margin-top:4px; }
+
+    .btn-close {
+      background:#f1f5f9; border:none; border-radius:50%;
+      width:32px; height:32px; cursor:pointer; color:#64748b;
+      font-size:16px; display:flex; align-items:center; justify-content:center;
+      transition:background 0.15s,color 0.15s; flex-shrink:0;
+    }
+    .btn-close:hover { background:#e2e8f0; color:#1a1a2e; }
+
+    .form-group { margin-bottom:16px; }
+    .form-label { display:block; font-size:14px; font-weight:600; color:#374151; margin-bottom:6px; }
+    .required   { color:#ef4444; margin-left:2px; }
+
+    .form-input, .form-select, .form-textarea {
+      width:100%; border:1.5px solid #d1d5db; border-radius:10px;
+      padding:10px 13px; font-size:14px; color:#1a1a2e; font-family:inherit;
+      transition:border-color 0.15s,box-shadow 0.15s; outline:none; background:#fff;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color:#1e3a6e; box-shadow:0 0 0 3px rgba(30,58,110,0.10);
+    }
+    .form-input.error { border-color:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,0.1); }
+    .form-select {
+      appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; cursor:pointer;
+    }
+    .form-textarea { resize:vertical; min-height:88px; line-height:1.5; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    .modal-actions { display:flex; gap:10px; margin-top:24px; }
+    .btn-cancel {
+      flex:1; background:#fff; border:1.5px solid #d1d5db; color:#374151;
+      padding:11px; border-radius:10px; font-size:14px; font-weight:600;
+      cursor:pointer; transition:all 0.15s; font-family:inherit;
+    }
+    .btn-cancel:hover { background:#f1f5f9; border-color:#94a3b8; }
+    .btn-submit {
+      flex:2; background:#1e3a6e; border:none; color:#fff;
+      padding:11px; border-radius:10px; font-size:14px; font-weight:700;
+      cursor:pointer; transition:background 0.15s; font-family:inherit;
+    }
+    .btn-submit:hover    { background:#16305e; }
+    .btn-submit:disabled { background:#94a3b8; cursor:not-allowed; }
+
+    /* 詳細モーダル */
+    .detail-modal { max-width:440px; }
+    .type-badge { display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; margin-bottom:14px; }
+    .detail-row { display:flex; align-items:flex-start; gap:10px; font-size:14px; color:#374151; margin-bottom:10px; line-height:1.5; }
+    .detail-icon  { font-size:16px; flex-shrink:0; margin-top:1px; }
+    .detail-label { font-weight:600; color:#0f1f40; white-space:nowrap; }
+    .detail-value { color:#374151; word-break:break-word; }
+    .detail-link {
+      display:inline-flex; align-items:center; gap:5px;
+      color:#fff; background:#1e3a6e; padding:4px 14px;
+      border-radius:20px; font-size:13px; font-weight:600;
+      text-decoration:none; transition:background 0.15s;
+    }
+    .detail-link:hover { background:#16305e; }
+    .detail-actions { display:flex; gap:10px; margin-top:22px; }
+    .btn-edit {
+      flex:1; background:#f1f5f9; border:1.5px solid #d1d5db; color:#374151;
+      padding:10px; border-radius:10px; font-size:14px; font-weight:600;
+      cursor:pointer; font-family:inherit; transition:all 0.15s;
+    }
+    .btn-edit:hover { background:#e2e8f0; }
+    .btn-delete {
+      flex:1; background:#fef2f2; border:1.5px solid #fecaca; color:#dc2626;
+      padding:10px; border-radius:10px; font-size:14px; font-weight:600;
+      cursor:pointer; font-family:inherit; transition:all 0.15s;
+    }
+    .btn-delete:hover { background:#fee2e2; }
+
+    /* トースト */
+    .toast-container { position:fixed; bottom:24px; right:24px; z-index:2000; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+    .toast { background:#0f1f40; color:#fff; padding:12px 18px; border-radius:10px; font-size:13px; font-weight:500; box-shadow:0 6px 20px rgba(0,0,0,0.18); animation:toastIn 0.3s ease; max-width:300px; }
+    .toast.success { background:#065f46; }
+    .toast.error   { background:#991b1b; }
+    @keyframes toastIn { from { transform:translateY(12px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+
+    /* デモ注記 */
+    .demo-note {
+      text-align:center; font-size:11px; color:#94a3b8;
+      padding:12px; border-top:1px solid #e2e8f0;
+      background:#fff; margin-top:4px;
+    }
+
+    /* スマホ */
+    @media (max-width:768px) {
+      .header { padding:14px 16px 12px; }
+      .header-title h1 { font-size:20px; }
+      .btn-add { padding:8px 13px; font-size:13px; }
+      .btn-nav { padding:6px 11px; font-size:12px; }
+      .calendar-container { padding:12px 14px 24px; }
+      .calendar-grid { grid-template-columns:1fr; gap:8px; }
+      .day-card { min-height:auto; padding:14px 16px; }
+      .day-number { font-size:20px; }
+      .modal { padding:22px 18px; }
+    }
+    @media (max-width:480px) {
+      .toast-container { right:12px; bottom:12px; left:12px; }
+      .toast { max-width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- デモバナー -->
+<div class="demo-banner">
+  <span>DEMO</span>データはブラウザ内のみで動作します。実際のシステムはGoogleスプレッドシートと連携します。
+</div>
+
+<!-- ヘッダー -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-title">
+      <h1>2週間カレンダー</h1>
+      <div class="date-range" id="dateRange"></div>
+    </div>
+    <button class="btn-add" onclick="openAddModal(null)">＋ 予定を追加</button>
+  </div>
+  <div class="nav-row">
+    <button class="btn-nav" onclick="navigate(-1)">〈 前の2週間</button>
+    <button class="btn-nav" onclick="goToday()">今日</button>
+    <button class="btn-nav" onclick="navigate(1)">次の2週間 〉</button>
+  </div>
+  <div class="member-filter-row" id="memberFilterRow">
+    <span class="member-filter-label">担当者：</span>
+    <button class="btn-member active" onclick="setMemberFilter(null)">全員</button>
+    <button class="btn-member dynamic" onclick="setMemberFilter('田中')">田中</button>
+    <button class="btn-member dynamic" onclick="setMemberFilter('佐藤')">佐藤</button>
+    <button class="btn-member dynamic" onclick="setMemberFilter('山田')">山田</button>
+  </div>
+</div>
+
+<!-- カレンダー -->
+<div class="calendar-container">
+  <div class="calendar-grid" id="calendarGrid"></div>
+</div>
+
+<!-- デモ注記 -->
+<div class="demo-note">
+  ※ このデモはブラウザ内で動作します。ページを再読み込みするとデータはリセットされます。
+</div>
+
+<!-- 追加・編集モーダル -->
+<div class="modal-overlay hidden" id="addModal" onclick="onOverlayClick(event,'addModal')">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modalTitle">予定を追加</div>
+        <div class="modal-date"  id="modalDate"></div>
+      </div>
+      <button class="btn-close" onclick="closeAddModal()">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="inputTitle">予定名<span class="required">*</span></label>
+      <input type="text" class="form-input" id="inputTitle" placeholder="例：会議、締切など" autocomplete="off">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="inputType">種類</label>
+        <select class="form-select" id="inputType">
+          <option value="会議">会議</option>
+          <option value="締切">締切</option>
+          <option value="タスク">タスク</option>
+          <option value="外出">外出</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputMember">担当者</label>
+        <select class="form-select" id="inputMember">
+          <option value="">（なし）</option>
+          <option value="田中">田中</option>
+          <option value="佐藤">佐藤</option>
+          <option value="山田">山田</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="inputStartDate">開始日<span class="required">*</span></label>
+        <input type="date" class="form-input" id="inputStartDate" onchange="onStartDateChange()">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputEndDate">終了日</label>
+        <input type="date" class="form-input" id="inputEndDate">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="inputStartTime">開始時刻</label>
+        <input type="time" class="form-input" id="inputStartTime" value="09:00">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputEndTime">終了時刻</label>
+        <input type="time" class="form-input" id="inputEndTime" value="10:00">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="inputMeetingUrl">会議URL（オプション）</label>
+      <input type="url" class="form-input" id="inputMeetingUrl" placeholder="https://meet.google.com/xxx  または  https://zoom.us/j/xxx">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="inputDescription">説明（オプション）</label>
+      <textarea class="form-textarea" id="inputDescription" placeholder="詳細情報を入力してください"></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddModal()">キャンセル</button>
+      <button class="btn-submit" id="btnSubmit" onclick="submitEvent()">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- 詳細モーダル -->
+<div class="modal-overlay hidden" id="detailModal" onclick="onOverlayClick(event,'detailModal')">
+  <div class="modal detail-modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="detailEventTitle"></div>
+        <div class="modal-date"  id="detailEventDate"></div>
+      </div>
+      <button class="btn-close" onclick="closeDetailModal()">✕</button>
+    </div>
+
+    <span class="type-badge" id="detailBadge"></span>
+
+    <div class="detail-row">
+      <span class="detail-icon">📅</span>
+      <span class="detail-label">日付：</span>
+      <span class="detail-value" id="detailDateRange"></span>
+    </div>
+    <div class="detail-row">
+      <span class="detail-icon">🕐</span>
+      <span class="detail-label">時刻：</span>
+      <span class="detail-value" id="detailTime"></span>
+    </div>
+    <div class="detail-row" id="detailMemberRow" style="display:none">
+      <span class="detail-icon">👤</span>
+      <span class="detail-label">担当者：</span>
+      <span class="detail-value" id="detailMember"></span>
+    </div>
+    <div class="detail-row" id="detailUrlRow" style="display:none">
+      <span class="detail-icon">🔗</span>
+      <span class="detail-label">会議URL：</span>
+      <a class="detail-value detail-link" id="detailUrl" href="#" target="_blank" rel="noopener">参加する</a>
+    </div>
+    <div class="detail-row" id="detailDescRow" style="display:none">
+      <span class="detail-icon">📝</span>
+      <span class="detail-label">説明：</span>
+      <span class="detail-value" id="detailDesc"></span>
+    </div>
+
+    <div class="detail-actions">
+      <button class="btn-edit"   onclick="startEdit()">編集</button>
+      <button class="btn-delete" onclick="confirmDelete()">削除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  /* =============================================
+     定数
+  ============================================= */
+  const DAYS_JA = ['日','月','火','水','木','金','土'];
+
+  const TYPE_COLORS = {
+    '会議':  { bg:'#eff6ff', color:'#1d4ed8' },
+    '締切':  { bg:'#fef2f2', color:'#dc2626' },
+    'タスク':{ bg:'#f0fdf4', color:'#15803d' },
+    '外出':  { bg:'#fffbeb', color:'#b45309' },
+    'その他':{ bg:'#f8fafc', color:'#475569' }
+  };
+
+  // 祝日データ（2025〜2026年）
+  const HOLIDAYS = {
+    '2025-01-01':'元日','2025-01-13':'成人の日',
+    '2025-02-11':'建国記念の日','2025-02-23':'天皇誕生日','2025-02-24':'振替休日',
+    '2025-03-20':'春分の日',
+    '2025-04-29':'昭和の日',
+    '2025-05-03':'憲法記念日','2025-05-04':'みどりの日','2025-05-05':'こどもの日','2025-05-06':'振替休日',
+    '2025-07-21':'海の日','2025-08-11':'山の日',
+    '2025-09-15':'敬老の日','2025-09-23':'秋分の日',
+    '2025-10-13':'スポーツの日',
+    '2025-11-03':'文化の日','2025-11-23':'勤労感謝の日','2025-11-24':'振替休日',
+    '2026-01-01':'元日','2026-01-12':'成人の日',
+    '2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日',
+    '2026-03-20':'春分の日',
+    '2026-04-29':'昭和の日',
+    '2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日',
+    '2026-07-20':'海の日','2026-08-11':'山の日',
+    '2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日',
+    '2026-10-12':'スポーツの日',
+    '2026-11-03':'文化の日','2026-11-23':'勤労感謝の日',
+  };
+
+  /* =============================================
+     状態管理
+  ============================================= */
+  let state = {
+    startDate:      null,
+    events:         [],
+    memberFilter:   null,
+    editingEventId: null,
+    currentEvent:   null,
+    selectedDate:   null
+  };
+
+  // サンプルデータ（今日を基準に生成）
+  function initSampleData() {
+    const today = new Date();
+    const fmt = d => toStr(d);
+    const addDays = (d,n) => { const r=new Date(d); r.setDate(r.getDate()+n); return r; };
+
+    state.events = [
+      {
+        id:'demo-1', date:fmt(today), endDate:fmt(today),
+        title:'週次定例ミーティング', type:'会議',
+        startTime:'10:00', endTime:'11:00',
+        member:'田中', meetingUrl:'https://meet.google.com/demo-xxx',
+        description:'今週の進捗報告・来週の計画確認'
+      },
+      {
+        id:'demo-2', date:fmt(addDays(today,1)), endDate:fmt(addDays(today,1)),
+        title:'企画書提出期限', type:'締切',
+        startTime:'17:00', endTime:'17:00',
+        member:'佐藤', meetingUrl:'',
+        description:'Q3企画書をマネージャーに提出'
+      },
+      {
+        id:'demo-3', date:fmt(addDays(today,2)), endDate:fmt(addDays(today,4)),
+        title:'出張（大阪）', type:'外出',
+        startTime:'09:00', endTime:'18:00',
+        member:'山田', meetingUrl:'',
+        description:'大阪支社との合同プロジェクト打ち合わせ'
+      },
+      {
+        id:'demo-4', date:fmt(addDays(today,3)), endDate:fmt(addDays(today,3)),
+        title:'クライアント商談', type:'会議',
+        startTime:'14:00', endTime:'15:30',
+        member:'田中', meetingUrl:'https://zoom.us/j/demo-123',
+        description:'新規案件のヒアリング'
+      },
+      {
+        id:'demo-5', date:fmt(addDays(today,5)), endDate:fmt(addDays(today,5)),
+        title:'サーバー保守作業', type:'タスク',
+        startTime:'22:00', endTime:'24:00',
+        member:'佐藤', meetingUrl:'',
+        description:'月次定期メンテナンス'
+      },
+      {
+        id:'demo-6', date:fmt(addDays(today,7)), endDate:fmt(addDays(today,7)),
+        title:'全体会議', type:'会議',
+        startTime:'09:00', endTime:'12:00',
+        member:'', meetingUrl:'https://teams.microsoft.com/demo',
+        description:'四半期レビュー・全社共有'
+      },
+      {
+        id:'demo-7', date:fmt(addDays(today,9)), endDate:fmt(addDays(today,9)),
+        title:'資料作成締切', type:'締切',
+        startTime:'12:00', endTime:'12:00',
+        member:'山田', meetingUrl:'', description:''
+      },
+    ];
+  }
+
+  /* =============================================
+     日付ユーティリティ
+  ============================================= */
+  function toStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function fromStr(s) {
+    const [y,m,d] = s.split('-').map(Number);
+    return new Date(y,m-1,d);
+  }
+  function getMonday(d) {
+    const r = new Date(d);
+    const day = r.getDay();
+    r.setDate(r.getDate() - (day===0 ? 6 : day-1));
+    return r;
+  }
+  function fmtRange(d) { return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; }
+  function fmtFull(d)  { return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DAYS_JA[d.getDay()]}）`; }
+  function escHtml(s)  {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function genId() { return 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2,7); }
+
+  /* =============================================
+     ナビゲーション
+  ============================================= */
+  function goToday() { state.startDate = getMonday(new Date()); renderCalendar(); }
+  function navigate(dir) {
+    state.startDate = new Date(state.startDate);
+    state.startDate.setDate(state.startDate.getDate() + dir*14);
+    renderCalendar();
+  }
+
+  /* =============================================
+     メンバーフィルター
+  ============================================= */
+  function setMemberFilter(name) {
+    state.memberFilter = name;
+    document.querySelectorAll('.btn-member').forEach(btn => {
+      btn.classList.toggle('active',
+        name === null ? !btn.classList.contains('dynamic') : btn.textContent === name);
+    });
+    renderCalendar();
+  }
+
+  /* =============================================
+     カレンダー描画
+  ============================================= */
+  function renderCalendar() {
+    const end = new Date(state.startDate);
+    end.setDate(end.getDate()+13);
+    document.getElementById('dateRange').textContent =
+      `${fmtRange(state.startDate)} 〜 ${fmtRange(end)}`;
+
+    const grid  = document.getElementById('calendarGrid');
+    const today = toStr(new Date());
+    grid.innerHTML = '';
+
+    for (let i=0; i<14; i++) {
+      const d   = new Date(state.startDate);
+      d.setDate(d.getDate()+i);
+      const ds  = toStr(d);
+      const dow = d.getDay();
+      const isToday   = ds===today;
+      const isSat     = dow===6;
+      const isSun     = dow===0;
+      const holiday   = HOLIDAYS[ds] || null;
+      const isHoliday = !!holiday && !isSat && !isSun;
+
+      const isMonthStart = d.getDate()===1 && i>0;
+      const dayDisplay   = isMonthStart
+        ? `${d.getMonth()+1}/<span style="font-size:16px">1</span>`
+        : d.getDate();
+
+      const dayEvents = state.events.filter(ev => {
+        const evEnd = ev.endDate || ev.date;
+        if (ev.date > ds || evEnd < ds) return false;
+        if (state.memberFilter && ev.member !== state.memberFilter) return false;
+        return true;
+      });
+
+      const card = document.createElement('div');
+      let cls = 'day-card';
+      if (isToday)   cls += ' today';
+      if (isSat)     cls += ' saturday';
+      if (isSun)     cls += ' sunday';
+      if (isHoliday) cls += ' holiday';
+      card.className = cls;
+      card.onclick = () => openAddModal(ds);
+
+      // D&Dドロップ
+      card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drag-over'); });
+      card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+      card.addEventListener('drop', e => onEventDrop(e, ds));
+
+      const holidayHtml = holiday
+        ? `<div class="holiday-name">🎌 ${escHtml(holiday)}</div>` : '';
+
+      const evHtml = dayEvents.length===0
+        ? '<div class="no-event">予定なし</div>'
+        : dayEvents.map(ev => {
+            const evEnd      = ev.endDate || ev.date;
+            const isMultiDay = ev.date !== evEnd;
+            const isStart    = ev.date === ds;
+            let extraCls = '';
+            if (isMultiDay) extraCls = isStart ? ' multiday-start' : ' multiday-cont';
+            const timeHtml = isStart
+              ? `<div class="event-time">${escHtml(ev.startTime)}〜${escHtml(ev.endTime)}</div>` : '';
+            const rangeHtml = (isMultiDay && isStart)
+              ? (() => { const ed=fromStr(evEnd); return `<div class="event-range">〜${ed.getMonth()+1}/${ed.getDate()}</div>`; })()
+              : '';
+            const memberHtml = ev.member
+              ? `<div class="event-member">👤 ${escHtml(ev.member)}</div>` : '';
+            return `
+              <div class="event-item type-${escHtml(ev.type)}${extraCls}"
+                   onclick="openDetail(event,'${escHtml(ev.id)}')">
+                <div class="drag-handle" draggable="true"
+                     ondragstart="onEventDragStart(event,'${escHtml(ev.id)}')"
+                     ondragend="onEventDragEnd(event)"
+                     onclick="event.stopPropagation()"
+                     title="ドラッグして移動">⠿</div>
+                <div class="event-content">
+                  ${timeHtml}
+                  <div class="event-title">${escHtml(ev.title)}</div>
+                  ${rangeHtml}
+                  ${memberHtml}
+                </div>
+              </div>`;
+          }).join('');
+
+      card.innerHTML = `
+        <div class="day-header">
+          <div class="day-label">
+            <span class="day-number">${dayDisplay}</span>
+            <span class="day-name">（${DAYS_JA[dow]}）</span>
+          </div>
+          ${isToday ? '<span class="today-badge">今日</span>' : ''}
+        </div>
+        ${holidayHtml}${evHtml}`;
+
+      grid.appendChild(card);
+    }
+  }
+
+  /* =============================================
+     追加・編集モーダル
+  ============================================= */
+  function openAddModal(dateStr) {
+    state.editingEventId = null;
+    state.selectedDate   = dateStr || toStr(new Date());
+    document.getElementById('modalTitle').textContent = '予定を追加';
+    document.getElementById('modalDate').textContent  = '';
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled=false; btn.textContent='追加';
+    clearForm();
+    show('addModal');
+    setTimeout(()=>document.getElementById('inputTitle').focus(),80);
+  }
+
+  function closeAddModal() { hide('addModal'); state.editingEventId=null; }
+
+  function clearForm() {
+    document.getElementById('inputTitle').value       = '';
+    document.getElementById('inputTitle').classList.remove('error');
+    document.getElementById('inputType').value        = '会議';
+    document.getElementById('inputMember').value      = '';
+    document.getElementById('inputStartDate').value   = state.selectedDate;
+    document.getElementById('inputEndDate').value     = state.selectedDate;
+    document.getElementById('inputStartTime').value   = '09:00';
+    document.getElementById('inputEndTime').value     = '10:00';
+    document.getElementById('inputMeetingUrl').value  = '';
+    document.getElementById('inputDescription').value = '';
+  }
+
+  function onStartDateChange() {
+    const s = document.getElementById('inputStartDate').value;
+    const e = document.getElementById('inputEndDate').value;
+    if (e < s) document.getElementById('inputEndDate').value = s;
+  }
+
+  function submitEvent() {
+    const title = document.getElementById('inputTitle').value.trim();
+    if (!title) {
+      const el = document.getElementById('inputTitle');
+      el.classList.add('error'); el.focus();
+      setTimeout(()=>el.classList.remove('error'),2500);
+      return;
+    }
+
+    const data = {
+      id:          state.editingEventId || genId(),
+      date:        document.getElementById('inputStartDate').value,
+      endDate:     document.getElementById('inputEndDate').value,
+      title:       title,
+      type:        document.getElementById('inputType').value,
+      member:      document.getElementById('inputMember').value,
+      startTime:   document.getElementById('inputStartTime').value,
+      endTime:     document.getElementById('inputEndTime').value,
+      meetingUrl:  document.getElementById('inputMeetingUrl').value.trim(),
+      description: document.getElementById('inputDescription').value.trim()
+    };
+
+    if (state.editingEventId) {
+      const idx = state.events.findIndex(e=>e.id===state.editingEventId);
+      if (idx>=0) state.events[idx] = data;
+      showToast('予定を更新しました','success');
+    } else {
+      state.events.push(data);
+      showToast('予定を追加しました','success');
+    }
+
+    closeAddModal();
+    renderCalendar();
+  }
+
+  /* =============================================
+     詳細モーダル
+  ============================================= */
+  function openDetail(e, id) {
+    e.stopPropagation();
+    const ev = state.events.find(x=>x.id===id);
+    if (!ev) return;
+    state.currentEvent = ev;
+
+    document.getElementById('detailEventTitle').textContent = ev.title;
+    document.getElementById('detailEventDate').textContent  = fmtFull(fromStr(ev.date));
+
+    const evEnd      = ev.endDate || ev.date;
+    const isMultiDay = ev.date !== evEnd;
+    document.getElementById('detailDateRange').textContent = isMultiDay
+      ? `${fmtFull(fromStr(ev.date))} 〜 ${fmtFull(fromStr(evEnd))}`
+      : fmtFull(fromStr(ev.date));
+    document.getElementById('detailTime').textContent = `${ev.startTime} 〜 ${ev.endTime}`;
+
+    // 担当者
+    const memberRow = document.getElementById('detailMemberRow');
+    if (ev.member) {
+      document.getElementById('detailMember').textContent = ev.member;
+      memberRow.style.display = 'flex';
+    } else { memberRow.style.display='none'; }
+
+    // 会議URL
+    const urlRow = document.getElementById('detailUrlRow');
+    if (ev.meetingUrl) {
+      const link = document.getElementById('detailUrl');
+      link.href = ev.meetingUrl;
+      link.textContent = ev.meetingUrl.includes('zoom')         ? '🎥 Zoom に参加'
+                       : ev.meetingUrl.includes('meet.google')  ? '📹 Meet に参加'
+                       : ev.meetingUrl.includes('teams')        ? '💼 Teams に参加'
+                       : '🔗 会議に参加';
+      urlRow.style.display = 'flex';
+    } else { urlRow.style.display='none'; }
+
+    // バッジ
+    const badge = document.getElementById('detailBadge');
+    const tc = TYPE_COLORS[ev.type] || TYPE_COLORS['その他'];
+    badge.textContent = ev.type;
+    badge.style.background = tc.bg;
+    badge.style.color = tc.color;
+
+    // 説明
+    const descRow = document.getElementById('detailDescRow');
+    if (ev.description) {
+      document.getElementById('detailDesc').textContent = ev.description;
+      descRow.style.display = 'flex';
+    } else { descRow.style.display='none'; }
+
+    show('detailModal');
+  }
+
+  function closeDetailModal() { hide('detailModal'); state.currentEvent=null; }
+
+  function startEdit() {
+    const ev = state.currentEvent;
+    if (!ev) return;
+    closeDetailModal();
+    state.editingEventId = ev.id;
+    state.selectedDate   = ev.date;
+    document.getElementById('modalTitle').textContent         = '予定を編集';
+    document.getElementById('modalDate').textContent          = '';
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled=false; btn.textContent='更新';
+    document.getElementById('inputTitle').value               = ev.title;
+    document.getElementById('inputType').value                = ev.type;
+    document.getElementById('inputMember').value              = ev.member || '';
+    document.getElementById('inputStartDate').value           = ev.date;
+    document.getElementById('inputEndDate').value             = ev.endDate || ev.date;
+    document.getElementById('inputStartTime').value           = ev.startTime;
+    document.getElementById('inputEndTime').value             = ev.endTime;
+    document.getElementById('inputMeetingUrl').value          = ev.meetingUrl || '';
+    document.getElementById('inputDescription').value         = ev.description || '';
+    show('addModal');
+    setTimeout(()=>document.getElementById('inputTitle').focus(),80);
+  }
+
+  function confirmDelete() {
+    const ev = state.currentEvent;
+    if (!ev) return;
+    if (!confirm(`「${ev.title}」を削除しますか？`)) return;
+    state.events = state.events.filter(e=>e.id!==ev.id);
+    closeDetailModal();
+    showToast('予定を削除しました','success');
+    renderCalendar();
+  }
+
+  /* =============================================
+     ドラッグ＆ドロップ
+  ============================================= */
+  let _draggingId = null;
+
+  function onEventDragStart(e, id) {
+    _draggingId = id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', id);
+    setTimeout(()=>e.target.classList.add('dragging'),0);
+  }
+
+  function onEventDragEnd(e) {
+    e.target.classList.remove('dragging');
+    document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    _draggingId = null;
+  }
+
+  function onEventDrop(e, targetDate) {
+    e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'));
+    const id = _draggingId || e.dataTransfer.getData('text/plain');
+    const ev = state.events.find(x=>x.id===id);
+    if (!ev || ev.date===targetDate) return;
+
+    const duration = Math.round((fromStr(ev.endDate||ev.date)-fromStr(ev.date))/86400000);
+    const newEndD  = new Date(fromStr(targetDate));
+    newEndD.setDate(newEndD.getDate()+duration);
+
+    const idx = state.events.findIndex(x=>x.id===id);
+    if (idx>=0) {
+      state.events[idx] = { ...state.events[idx], date:targetDate, endDate:toStr(newEndD) };
+    }
+    showToast('予定を移動しました','success');
+    renderCalendar();
+  }
+
+  /* =============================================
+     ユーティリティ
+  ============================================= */
+  function show(id) { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id) { document.getElementById(id).classList.add('hidden'); }
+
+  function onOverlayClick(e, id) {
+    if (e.target===document.getElementById(id)) {
+      if (id==='addModal')    closeAddModal();
+      if (id==='detailModal') closeDetailModal();
+    }
+  }
+
+  function showToast(msg, type='') {
+    const ct = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    ct.appendChild(el);
+    setTimeout(()=>{
+      el.style.transition='opacity 0.35s'; el.style.opacity='0';
+      setTimeout(()=>el.remove(),380);
+    },3000);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key==='Escape') {
+      if (!document.getElementById('addModal').classList.contains('hidden'))    closeAddModal();
+      if (!document.getElementById('detailModal').classList.contains('hidden')) closeDetailModal();
+    }
+    if (e.key==='Enter' && e.ctrlKey) {
+      if (!document.getElementById('addModal').classList.contains('hidden')) submitEvent();
+    }
+  });
+
+  /* =============================================
+     初期化
+  ============================================= */
+  initSampleData();
+  goToday();
+</script>
+</body>
+</html>
